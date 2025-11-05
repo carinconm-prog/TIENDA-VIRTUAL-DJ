@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎧 Tienda DJ - Carlos Rincon</title>
+  <meta name="description" content="Tienda online para DJs con productos de audio profesional, carrito y pago con PayPal sandbox.">
+
+  <style>
+    /* ===== PALETA AZUL Y BLANCO ===== */
+    :root {
+      --bg: #f8fbff;
+      --panel: #e8f0ff;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --muted: #4a4a4a;
+      --accent: #0066ff;
+      --ok: #00b894;
+      --warn: #ff3d3d;
+      --info: #007bff;
+      --border: #cbd6ee;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+    }
+
+    header {
+      background: var(--panel);
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    h1 { color: var(--accent); margin: 0; }
+    p { color: var(--muted); margin: 8px 0; }
+
+    /* Filtro */
+    .filtros {
+      margin-top: 10px;
+    }
+    select {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+    }
+
+    /* Productos */
+    #productos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .producto {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .producto img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #dbe7ff;
+    }
+
+    .producto button {
+      background: var(--ok);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: auto;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .producto button:hover {
+      background: #019b78;
+    }
+
+    /* Carrito */
+    .carrito {
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 30px;
+    }
+
+    #lista-carrito {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+    }
+
+    #lista-carrito li {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .qty {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty button {
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .remove {
+      background: var(--warn);
+      border: none;
+      color: white;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .totales p {
+      margin: 6px 0;
+    }
+
+    .acciones {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .vaciar {
+      background: var(--warn);
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .finalizar {
+      background: var(--info);
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .pago {
+      margin-top: 16px;
+      background: var(--card);
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎧 Tienda DJ - Carlos Rincon</h1>
+    <p>Equipos de audio profesional para DJs</p>
+
+    <div class="filtros">
+      <label for="categoria">Filtrar por categoría:</label>
+      <select id="categoria">
+        <option value="todos">Todos</option>
+        <option value="Consolas">Consolas</option>
+        <option value="Audífonos">Audífonos</option>
+        <option value="Tornamesas">Tornamesas</option>
+        <option value="Controladores">Controladores</option>
+      </select>
+    </div>
+  </header>
+
+  <main>
+    <section id="productos"></section>
+
+    <section class="carrito">
+      <h2>🛒 Carrito</h2>
+      <p><strong>Productos en carrito: <span id="cantidad-carrito">0</span></strong></p>
+      <ul id="lista-carrito"></ul>
+
+      <div class="totales">
+        <p>Subtotal: <strong id="subtotal-text">$0</strong></p>
+        <p>Descuento: <strong id="descuento-text">$0</strong></p>
+        <p>Impuestos: <strong id="impuestos-text">$0</strong></p>
+        <p><strong>Total: <span id="total-text">$0</span></strong></p>
+      </div>
+
+      <div class="acciones">
+        <button id="btn-vaciar" class="vaciar">🧼 Vaciar</button>
+        <button id="btn-finalizar" class="finalizar">✅ Finalizar</button>
+      </div>
+
+      <div class="pago">
+        <h3>💳 Pago con PayPal</h3>
+        <div id="paypal-button-container" style="display:none;"></div>
+        <p class="hint">⚠️ Modo sandbox activo</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=COP&components=buttons"></script>
+  <script>
+    const MONEDA = 'COP';
+    const LOCALE = 'es-CO';
+    const TAX_RATE = 0.00;
+    const DESCUENTO = 0.00;
+
+    const productos = [
+      { id: 1, nombre: "Audifonos Sennheiser HD 25", precio: 900000, categoria: "Audífonos", img: "https://images.musicstore.de/images/1280/sennheiser-hd-25-blue_1_REC0015013-000.jpg" },
+      { id: 2, nombre: "Consola DDJ FLX 4", precio: 1700000, categoria: "Consolas", img: "https://audiocustom.com.co/wp-content/uploads/2018/05/FLX4N-01.webp" },
+      { id: 3, nombre: "Tornamesa Audio-Technica AT-LP70XBT-BS", precio: 1300000, categoria: "Tornamesas", img: "https://www.tornamesa.co/imagenes/4961310/496131014725.GIF" },
+      { id: 4, nombre: "Audifonos Audio-Technica M50X", precio: 690000, categoria: "Audífonos", img: "https://audio-technica.com.co/cdn/shop/files/ATH-M50x_1.webp?v=1738088810" },
+      { id: 5, nombre: "Ableton Push 3", precio: 4000000, categoria: "Controladores", img: "https://latiendadeaudio.com/wp-content/uploads/2021/12/FE283190-DBD4-4F54-AB81-A20E58507D06.jpg" }
+    ];
+
+    const money = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: MONEDA });
+    let carrito = new Map();
+
+    const el = {
+      productos: document.getElementById('productos'),
+      lista: document.getElementById('lista-carrito'),
+      subtotal: document.getElementById('subtotal-text'),
+      descuento: document.getElementById('descuento-text'),
+      impuestos: document.getElementById('impuestos-text'),
+      total: document.getElementById('total-text'),
+      cantidad: document.getElementById('cantidad-carrito'),
+      select: document.getElementById('categoria'),
+      btnVaciar: document.getElementById('btn-vaciar'),
+      btnFinalizar: document.getElementById('btn-finalizar'),
+      paypal: document.getElementById('paypal-button-container')
+    };
+
+    function renderProductos(lista) {
+      el.productos.innerHTML = '';
+      lista.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'producto';
+        card.innerHTML = `
+          <img src="${p.img}" alt="${p.nombre}">
+          <h3>${p.nombre}</h3>
+          <p><strong>${money.format(p.precio)}</strong></p>
+          <button data-add="${p.id}">Agregar al carrito</button>
+        `;
+        el.productos.appendChild(card);
+      });
+    }
+
+    function filtrar() {
+      const cat = el.select.value;
+      const lista = cat === 'todos' ? productos : productos.filter(p => p.categoria === cat);
+      renderProductos(lista);
+    }
+
+    function persist() {
+      localStorage.setItem('carrito', JSON.stringify(Array.from(carrito.entries())));
+    }
+
+    function load() {
+      const data = localStorage.getItem('carrito');
+      if (data) carrito = new Map(JSON.parse(data));
+    }
+
+    function totales() {
+      const subtotal = [...carrito.values()].reduce((a, i) => a + i.precio * i.cantidad, 0);
+      const descuento = Math.min(DESCUENTO, subtotal);
+      const base = subtotal - descuento;
+      const impuestos = +(base * TAX_RATE).toFixed(2);
+      const total = base + impuestos;
+      const cantidad = [...carrito.values()].reduce((a, i) => a + i.cantidad, 0);
+      return { subtotal, descuento, impuestos, total, cantidad };
+    }
+
+    function pintarCarrito() {
+      el.lista.innerHTML = '';
+      carrito.forEach(it => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <span>${it.nombre}</span>
+          <div class="qty">
+            <button data-dec="${it.id}">−</button>
+            <span>${it.cantidad}</span>
+            <button data-inc="${it.id}">+</button>
+            <button class="remove" data-del="${it.id}">❌</button>
+          </div>
+        `;
+        el.lista.appendChild(li);
+      });
+
+      const { subtotal, descuento, impuestos, total, cantidad } = totales();
+      el.subtotal.textContent = money.format(subtotal);
+      el.descuento.textContent = money.format(descuento);
+      el.impuestos.textContent = money.format(impuestos);
+      el.total.textContent = money.format(total);
+      el.cantidad.textContent = cantidad;
+
+      el.paypal.style.display = total > 0 ? 'block' : 'none';
+      renderPayPal(total);
+    }
+
+    function add(id) {
+      const p = productos.find(x => x.id === id);
+      if (!p) return;
+      const it = carrito.get(id);
+      if (it) it.cantidad++;
+      else carrito.set(id, { ...p, cantidad: 1 });
+      persist(); pintarCarrito();
+    }
+
+    function dec(id) {
+      const it = carrito.get(id);
+      if (!it) return;
+      it.cantidad--;
+      if (it.cantidad <= 0) carrito.delete(id);
+      persist(); pintarCarrito();
+    }
+
+    function del(id) {
+      carrito.delete(id);
+      persist(); pintarCarrito();
+    }
+
+    function renderPayPal(total) {
+      if (!window.paypal) return;
+      el.paypal.innerHTML = '';
+      window.paypal.Buttons({
+        createOrder: (data, actions) => actions.order.create({
+          purchase_units: [{ amount: { value: total.toFixed(2), currency_code: MONEDA } }]
+        }),
+        onApprove: (data, actions) => actions.order.capture().then(() => {
+          alert('🎧 ¡Gracias por tu compra!');
+          carrito.clear(); persist(); pintarCarrito();
+        })
+      }).render('#paypal-button-container');
+    }
+
+    document.addEventListener('click', e => {
+      const addBtn = e.target.closest('[data-add]');
+      const incBtn = e.target.closest('[data-inc]');
+      const decBtn = e.target.closest('[data-dec]');
+      const delBtn = e.target.closest('[data-del]');
+      if (addBtn) add(+addBtn.dataset.add);
+      if (incBtn) add(+incBtn.dataset.inc);
+      if (decBtn) dec(+decBtn.dataset.dec);
+      if (delBtn) del(+delBtn.dataset.del);
+    });
+
+    el.select.addEventListener('change', filtrar);
+    el.btnVaciar.addEventListener('click', () => {
+      if (confirm('¿Vaciar carrito?')) {
+        carrito.clear(); persist(); pintarCarrito();
+      }
+    });
+    el.btnFinalizar.addEventListener('click', () => {
+      if (carrito.size === 0) return alert('El carrito está vacío.');
+      alert('✅ Pedido confirmado (simulación).');
+      carrito.clear(); persist(); pintarCarrito();
+    });
+
+    (function init() {
+      load(); renderProductos(productos); pintarCarrito();
+    })();
+  </script>
+</body>
+</html>
